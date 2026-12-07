@@ -1,0 +1,42 @@
+name: release
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Run tests
+        run: pytest -q
+        env:
+          FEED_PING_ENDPOINT: ${{ vars.FEED_PING_ENDPOINT }}
+
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Smoke check
+        run: python scripts/smoke.py
+
+  release-ready:
+    needs: smoke
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mark release ready
+        run: echo "release gate passed"
