@@ -1,6 +1,7 @@
 STATUS_MAP = {
     "draft": "draft",
     "live": "published",
+    "approved": "draft",
 }
 
 
